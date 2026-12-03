@@ -69,3 +69,7 @@ input#view_customize_comments {
 .icon-view_customize-enable:not(:has(svg)) {
     background-image: url("../images/enable.png");
 }
+
+table.view_customize.list form.view_customize-enabled {
+    display: inline;
+}

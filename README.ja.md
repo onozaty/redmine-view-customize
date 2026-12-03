@@ -87,6 +87,8 @@ bundle exec rake redmine:plugins:migrate RAILS_ENV=production
 
 「Enabled」のチェックを外すと、無効化することができます。「Private」をチェックすると、作成者のみに有効となります。
 
+一覧にも「Enabled」のチェックボックスが表示されるため、編集画面を開かずに有効/無効を切り替えることができます。
+
 ![Screenshot of enabled and private](screenshots/enable_private.en.png)
 
 まずは「Private」で動作確認したうえで、動作に問題なければ全体に公開するといった使い方ができます。
