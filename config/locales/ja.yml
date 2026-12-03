@@ -4,6 +4,7 @@ ja:
   label_view_customizes_new: "新しい表示のカスタマイズ"
   label_disable_all: "すべて無効に"
   label_enable_all: "すべて有効に"
+  label_toggle_enabled: "有効/無効を切り替え"
   label_javascript: "JavaScript"
   label_css: "CSS"
   label_html: "HTML"
