@@ -1,6 +1,6 @@
 # Redmine view customize plugin
 
-[![CircleCI](https://dl.circleci.com/status-badge/img/gh/onozaty/redmine-view-customize/tree/master.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/gh/onozaty/redmine-view-customize/tree/master)
+[![Test](https://github.com/onozaty/redmine-view-customize/actions/workflows/test.yml/badge.svg)](https://github.com/onozaty/redmine-view-customize/actions/workflows/test.yml)
 
 [Redmine](http://www.redmine.org)の画面をカスタマイズするためのプラグインです。
 
