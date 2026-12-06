@@ -4,6 +4,7 @@ zh-TW:
   label_view_customizes_new: "新建自訂視圖"
   label_disable_all: "禁用全部"
   label_enable_all: "啟用全部"
+  label_toggle_enabled: "啟用或禁用"
   label_javascript: "JavaScript"
   label_css: "CSS"
   label_html: "HTML"

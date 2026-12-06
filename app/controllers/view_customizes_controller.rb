@@ -54,6 +54,20 @@ class ViewCustomizesController < ApplicationController
     redirect_to view_customizes_path
   end
 
+  def update_enabled
+    # Skip validations, like update_all: a record saved by an older version
+    # with a now invalid pattern must still be switchable from the list.
+    @view_customize.update_attribute(:is_enabled, params.require(:is_enabled) == '1')
+
+    respond_to do |format|
+      format.html do
+        flash[:notice] = l(:notice_successful_update)
+        redirect_to view_customizes_path
+      end
+      format.json { render :json => {:id => @view_customize.id, :is_enabled => @view_customize.is_enabled} }
+    end
+  end
+
   def destroy
     @view_customize.destroy
     redirect_to view_customizes_path
