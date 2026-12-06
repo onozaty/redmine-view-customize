@@ -92,6 +92,8 @@ The input item is the same as when creating a new one.
 
 You can disable it by unchecking "Enabled". If you check "Private", it will be enable only for the author.
 
+The "Enabled" checkbox is also shown in the list, so a customize can be enabled or disabled without opening the edit page.
+
 ![Screenshot of enabled and private](screenshots/enable_private.en.png)
 
 If you check the operation with "Private" and there is no problem in operation, it will be good to release it to the all.

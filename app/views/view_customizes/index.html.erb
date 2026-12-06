@@ -19,6 +19,7 @@
       <%= sort_header_tag('insertion_position', :caption => l(:field_insertion_position)) %>
       <%= sort_header_tag('customize_type', :caption => l(:field_customize_type)) %>
       <%= sort_header_tag('comments', :caption => l(:field_comments) + ' / ' + l(:field_code)) %>
+      <%= sort_header_tag('is_enabled', :caption => l(:field_is_enabled)) %>
       <%= sort_header_tag('is_private', :caption => l(:field_is_private)) %>
     </tr>
   </thead>
@@ -32,12 +33,46 @@
       <td class="insertion_position"><%=h l(view_customize.insertion_position_label) %></td>
       <td><%=h l(view_customize.customize_type_label) %></td>
       <td class="comments"><%=h view_customize.comments.present? ? view_customize.comments : truncate(view_customize.code, :length => 80) %></td>
+      <td class="is_enabled">
+        <%= form_tag(update_enabled_view_customize_path(view_customize.id), :method => :patch, :class => 'view_customize-enabled') do %>
+          <%= hidden_field_tag 'is_enabled', '0', :id => nil %>
+          <%= check_box_tag 'is_enabled', '1', view_customize.is_enabled,
+                :id => "view_customize_is_enabled_#{view_customize.id}",
+                :title => l(:label_toggle_enabled), :'aria-label' => l(:label_toggle_enabled) %>
+          <noscript><%= submit_tag l(:button_save), :name => nil %></noscript>
+        <% end %>
+      </td>
       <td><%=h view_customize.is_private ? l(:general_text_yes) : l(:general_text_no) %></td>
     </tr>
     <% end %>
   </tbody>
 
 </table>
+
+<%= javascript_tag do %>
+$(function() {
+  $('table.view_customize').on('change', 'form.view_customize-enabled input[type=checkbox]', function() {
+    var checkbox = $(this);
+    var form = checkbox.closest('form');
+    // Serialize before disabling: a disabled checkbox is left out of the payload.
+    var data = form.serialize();
+    checkbox.prop('disabled', true);
+    $.ajax({
+      url: form.attr('action'),
+      type: 'post',
+      dataType: 'json',
+      data: data
+    }).done(function(response) {
+      checkbox.prop('checked', response.is_enabled);
+      checkbox.closest('tr').toggleClass('disable', !response.is_enabled);
+    }).fail(function() {
+      checkbox.prop('checked', !checkbox.prop('checked'));
+    }).always(function() {
+      checkbox.prop('disabled', false);
+    });
+  });
+});
+<% end %>
 
 <p class="buttons">
   <%= link_to sprite_icon_or_label(:view_customize_disable, l(:label_disable_all), plugin: :view_customize),

@@ -4,6 +4,7 @@ en:
   label_view_customizes_new: "New view customize"
   label_disable_all: "Disable all"
   label_enable_all: "Enable all"
+  label_toggle_enabled: "Enable or disable"
   label_javascript: "JavaScript"
   label_css: "CSS"
   label_html: "HTML"
