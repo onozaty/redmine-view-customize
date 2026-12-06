@@ -1,0 +1,115 @@
+name: Test
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+jobs:
+  test:
+    name: Redmine ${{ matrix.redmine }} (${{ matrix.database }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Redmine 4.0's issue fixture lacks estimated_hours on issue 1, which the tests assume.
+        redmine: ['4.1', '4.2', '5.0', '5.1', '6.0', '6.1', '7.0']
+        database: ['sqlite3']
+        include:
+          - redmine: '7.0'
+            database: 'postgresql'
+          - redmine: '7.0'
+            database: 'mysql2'
+    container:
+      image: redmine:${{ matrix.redmine }}
+    services:
+      postgres:
+        image: ${{ matrix.database == 'postgresql' && 'postgres:17' || '' }}
+        env:
+          POSTGRES_USER: redmine
+          POSTGRES_PASSWORD: redmine
+          POSTGRES_DB: redmine_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      mysql:
+        image: ${{ matrix.database == 'mysql2' && 'mysql:8.0' || '' }}
+        env:
+          MYSQL_ROOT_PASSWORD: redmine
+          MYSQL_DATABASE: redmine_test
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -predmine"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RAILS_ENV: test
+      # The official image installs gems without the development and test groups.
+      BUNDLE_WITHOUT: development
+    defaults:
+      run:
+        working-directory: /usr/src/redmine
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: view_customize
+
+      - name: Install build tools
+        run: |
+          # Old images are based on Debian releases that have moved to archive.debian.org.
+          if ! (apt-get update && apt-get install -y build-essential); then
+            find /etc/apt -name '*.list' -o -name '*.sources' | xargs sed -i \
+              -e 's|deb.debian.org|archive.debian.org|g' \
+              -e 's|security.debian.org|archive.debian.org|g' \
+              -e '/-updates/d'
+            apt-get -o Acquire::Check-Valid-Until=false update
+            apt-get install -y build-essential
+          fi
+
+      - name: Set up Redmine
+        env:
+          DATABASE: ${{ matrix.database }}
+        run: |
+          # The plugin directory must be named view_customize (the repository name differs).
+          cp -r "$GITHUB_WORKSPACE/view_customize" plugins/view_customize
+          case "$DATABASE" in
+            sqlite3)
+              cat > config/database.yml <<'YAML'
+          test:
+            adapter: sqlite3
+            database: db/test.sqlite3
+          YAML
+              ;;
+            postgresql)
+              cat > config/database.yml <<'YAML'
+          test:
+            adapter: postgresql
+            host: postgres
+            database: redmine_test
+            username: redmine
+            password: redmine
+          YAML
+              ;;
+            mysql2)
+              cat > config/database.yml <<'YAML'
+          test:
+            adapter: mysql2
+            host: mysql
+            database: redmine_test
+            username: root
+            password: redmine
+            encoding: utf8mb4
+          YAML
+              ;;
+          esac
+          # The image's bundler config takes precedence over BUNDLE_WITHOUT, so remove it.
+          sed -i '/^BUNDLE_WITHOUT:/d' "$BUNDLE_APP_CONFIG/config"
+          bundle install
+          bundle exec rake generate_secret_token
+          bundle exec rake db:migrate redmine:plugins:migrate
+
+      - name: Run tests
+        run: bundle exec rake redmine:plugins:test NAME=view_customize
