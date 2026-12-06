@@ -22,3 +22,7 @@ RUN set -eux; \
     echo "${sha256}  /tmp/act.tar.gz" | sha256sum -c -; \
     tar -xzf /tmp/act.tar.gz -C /usr/local/bin act; \
     rm /tmp/act.tar.gz
+
+# gh / claude の設定を永続化するボリュームのマウント先 (redmine ユーザー所有で作成しておく)
+RUN mkdir -p /home/redmine/.config/gh /home/redmine/.claude \
+    && chown -R redmine:redmine /home/redmine/.config /home/redmine/.claude

@@ -9,8 +9,11 @@ services:
     environment:
       REDMINE_DB_POSTGRES: db
       REDMINE_DB_PASSWORD: example
+      CLAUDE_CONFIG_DIR: /home/redmine/.claude
     volumes:
       - redmine-files:/usr/src/redmine/files
+      - gh-config:/home/redmine/.config/gh
+      - claude-config:/home/redmine/.claude
       - ./database.yml:/usr/src/redmine/config/database.yml
       - ./..:/usr/src/redmine/plugins/view_customize
   db:
@@ -25,3 +28,5 @@ services:
 volumes:
   redmine-files:
   postgres-data:
+  gh-config:
+  claude-config:
